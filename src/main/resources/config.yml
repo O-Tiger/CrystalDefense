@@ -1,0 +1,10 @@
+tick-interval: 20
+crystal-health: 100
+max-players: 10
+arena-name: "DefaultArena"
+messages:
+  no-permission: "You do not have permission to use this command."
+  arena-created: "Arena has been created successfully."
+  arena-removed: "Arena has been removed successfully."
+  game-started: "The game has started!"
+  game-stopped: "The game has stopped!"

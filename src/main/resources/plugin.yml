@@ -1,0 +1,18 @@
+name: CrystalDefense
+main: com.tiger.crystaldefense.CrystalDefensePlugin
+version: 1.1
+api-version: 1.20
+author: Tiger
+softdepend: [Oraxen, ItemsAdder, MythicMobs, PlaceholderAPI]
+
+commands:
+  crystal:
+    description: Gerencia arenas e modos do Crystal Defense.
+    usage: /<command>
+    aliases: [cd]
+    permission: crystal.admin
+
+permissions:
+  crystal.admin:
+    description: Permissão para gerenciar arenas e modos do Crystal Defense.
+    default: op
