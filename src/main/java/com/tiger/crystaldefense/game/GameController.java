@@ -1,27 +1,33 @@
 package com.tiger.crystaldefense.game;
 
-import org.bukkit.entity.Player;
-import java.util.List;
+import com.tiger.crystaldefense.CrystalDefense;
+import com.tiger.crystaldefense.model.Arena;
+
 
 public class GameController {
-    private GameMode mode;
-    private String arena;
-    private List<Player> players;
+    private final CrystalDefense plugin;
 
-    public GameController(String arena, GameMode mode, List<Player> players) {
-        this.arena = arena;
-        this.mode = mode;
-        this.players = players;
+
+    public GameController(CrystalDefense plugin) {
+        this.plugin = plugin;
+
+
     }
 
-    public boolean start() {
-        if (mode == GameMode.SOLO && players.size() > 1) {
-            for (Player p : players) {
-                p.sendMessage("§cO modo Solo só pode ser iniciado com 1 jogador.");
-            }
-            return false;
-        }
-        // Lógica para iniciar as waves e spawns dependendo do modo
-        return true;
+    // iniciar uma wave específica
+    public void startWave(Arena arena, int wave) {
+        arena.start(wave);
+        plugin.getWaves().spawnWave(arena, wave);
+    }
+
+    // parar uma arena
+    public void stop(Arena arena) {
+        arena.stop();
+    }
+
+    // avançar para a próxima wave
+    public void nextWave(Arena arena) {
+        int next = arena.getCurrentWave() + 1;
+        startWave(arena, next);
     }
 }

@@ -1,0 +1,36 @@
+# ============================
+# CrystalDefense - Configurações de Waves
+# ============================
+
+waves:
+  1:
+    mobs:
+      zombie: 5
+      skeleton: 3
+    rewards:
+      exp: 50
+      money: 20
+  2:
+    mobs:
+      zombie: 10
+      skeleton: 5
+      spider: 2
+    rewards:
+      exp: 100
+      money: 50
+  3:
+    mobs:
+      zombie: 15
+      skeleton: 10
+      spider: 5
+      creeper: 2
+    rewards:
+      exp: 200
+      money: 100
+  boss-wave:
+    every: 5 # a cada 5 waves
+    boss: "zombieboss"
+    health-multiplier: 3.0
+    rewards:
+      exp: 500
+      money: 300

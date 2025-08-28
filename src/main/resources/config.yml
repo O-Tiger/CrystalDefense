@@ -2,9 +2,32 @@ tick-interval: 20
 crystal-health: 100
 max-players: 10
 arena-name: "DefaultArena"
-messages:
-  no-permission: "You do not have permission to use this command."
-  arena-created: "Arena has been created successfully."
-  arena-removed: "Arena has been removed successfully."
-  game-started: "The game has started!"
-  game-stopped: "The game has stopped!"
+
+
+
+  # ============================
+# CrystalDefense - Configurações Gerais
+# ============================
+
+# Vida base do cristal em cada arena
+crystal:
+  base-health: 1000
+
+# Pontos ganhos por matar mobs
+points:
+  per-kill: 10
+
+# HUD do jogador (exibida na bossbar)
+hud:
+  enabled: true
+  update-interval: 20 # ticks (1 segundo)
+  format: "&bCristal: &c%health% ❤ &7| &aWave: %wave% &7| &6Pontos: %points%"
+
+# Modo de jogo padrão ao criar arena
+default-mode: "coop" # valores: solo, coop, competitivo, pvp
+
+# Configurações diversas
+settings:
+  allow-crystal-damage-by-player: false
+  reward-money: true
+  reward-exp: true

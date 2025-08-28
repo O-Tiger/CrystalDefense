@@ -1,6 +1,7 @@
 package com.tiger.crystaldefense.gui;
 
-import com.tiger.crystaldefense.game.GameMode;
+import com.tiger.crystaldefense.model.Arena;
+import com.tiger.crystaldefense.model.GameMode;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -8,24 +9,47 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-public class ModeSelectionGUI {
-    public static void open(Player player, String arenaName) {
-        Inventory gui = Bukkit.createInventory(null, 9, "Selecionar Modo");
+import java.util.List;
+@SuppressWarnings("deprecation")
+public final class ModeSelectionGUI {
 
-        gui.setItem(1, createItem(Material.EMERALD, "§aSolo", "Defenda sozinho seu cristal."));
-        gui.setItem(3, createItem(Material.DIAMOND, "§bCoop", "Todos protegem um cristal juntos."));
-        gui.setItem(5, createItem(Material.GOLD_INGOT, "§eCompetitivo", "Um cristal, mas upgrades individuais."));
-        gui.setItem(7, createItem(Material.NETHERITE_SWORD, "§cPvP", "Cada jogador tem seu cristal."));
+    public static void open(Player p, Arena arena) {
+        Inventory inv = Bukkit.createInventory(null, 27, "CrystalDefense • Modos");
 
-        player.openInventory(gui);
+        inv.setItem(10, item(Material.DIAMOND_SWORD, "§bSOLO", List.of("§7Defenda o cristal sozinho.")));
+        inv.setItem(11, item(Material.DIAMOND_CHESTPLATE, "§aCOOP", List.of("§7Todos cooperam.")));
+        inv.setItem(12, item(Material.GOLD_INGOT, "§6COMPETITIVE", List.of("§7Times pontuam separadamente.")));
+        inv.setItem(13, item(Material.NETHERITE_SWORD, "§cPVP", List.of("§7Dano entre jogadores habilitado.")));
+
+        // info
+        inv.setItem(16, item(Material.BEACON, "§fArena: §b" + arena.getId(),
+                List.of("§7Cristal: §f" + (int) arena.getCrystalHealth() + "/" + (int) arena.getCrystalMaxHealth(),
+                        "§7Wave atual: §f" + arena.getCurrentWave(),
+                        "§7Modo atual: §f" + arena.getMode().name())));
+
+        p.openInventory(inv);
     }
 
-    private static ItemStack createItem(Material material, String name, String lore) {
-        ItemStack item = new ItemStack(material);
-        ItemMeta meta = item.getItemMeta();
-        meta.setDisplayName(name);
-        meta.setLore(java.util.Arrays.asList(lore));
-        item.setItemMeta(meta);
-        return item;
+    private static ItemStack item(Material m, String name, List<String> lore) {
+        ItemStack it = new ItemStack(m);
+        ItemMeta im = it.getItemMeta();
+        im.setDisplayName(name);
+        im.setLore(lore);
+        it.setItemMeta(im);
+        return it;
+    }
+
+    // Handler simples (registre no Listener abaixo)
+    public static GameMode mapByTitle(String title) {
+        String t = org.bukkit.ChatColor.stripColor(title).toUpperCase();
+        if (t.contains("SOLO"))
+            return GameMode.SOLO;
+        if (t.contains("COOP"))
+            return GameMode.COOP;
+        if (t.contains("COMPETITIVE"))
+            return GameMode.COMPETITIVE;
+        if (t.contains("PVP"))
+            return GameMode.PVP;
+        return GameMode.SOLO;
     }
 }
