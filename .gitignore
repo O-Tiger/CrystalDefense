@@ -1,44 +1,39 @@
 # ============================
-# CrystalDefense - .gitignore
+# Arquivos do Maven
 # ============================
-
-# Compilação
-/target/
-/build/
-/out/
-
-# IDEs
+target/**/*.class
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+target/
+target/maven-archiver/
+target/maven-status/
+target/*
+!target/*.jar
+# ============================
+# IntelliJ IDEA
+# ============================
 .idea/
 *.iml
 *.ipr
 *.iws
-.vscode/
-*.classpath
-*.project
-*.settings/
 
-# Sistema
+# ============================
+# Eclipse
+# ============================
+.project
+.classpath
+.settings/
+
+# ============================
+# Arquivos de sistema
+# ============================
 .DS_Store
 Thumbs.db
 
+# ============================
 # Logs
-logs/
+# ============================
 *.log
-
-# Configs do servidor local
-/server/
-plugins/*
-
-# Exceções (mantém os sources do plugin)
-!plugins/CrystalDefense/
-!plugins/CrystalDefense/src/
-!plugins/CrystalDefense/pom.xml
-
-# Arquivos YAML de runtime (não versionar configs locais)
-*.yml
-!src/main/resources/*.yml
-
-
-# Outros
-
-*.py
