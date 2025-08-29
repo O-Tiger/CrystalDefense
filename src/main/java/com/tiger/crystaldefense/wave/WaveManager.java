@@ -7,6 +7,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.attribute.Attribute;
 
+import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
 
 import java.util.*;
@@ -20,8 +21,10 @@ public class WaveManager {
     private double bossHealthMultiplier;
     private int bossExpReward;
     private int bossMoneyReward;
+    private final CrystalDefense plugin;
 
-    public WaveManager(FileConfiguration wavesConfig) {
+    public WaveManager(CrystalDefense plugin, FileConfiguration wavesConfig) {
+        this.plugin = plugin;
         this.backing = wavesConfig;
         load(wavesConfig);
     }
@@ -138,26 +141,41 @@ public class WaveManager {
     }
 
     public void spawnWave(Arena arena, int waveIndex) {
-        WaveDefinition def = waves.get(waveIndex);
-        if (def == null)
-            return;
+    WaveDefinition def = waves.get(waveIndex);
+    if (def == null)
+        return;
 
-        Location spawn = arena.getSpawn();
-        if (spawn == null)
-            return;
+    Location spawn = arena.getSpawn();
+    if (spawn == null) {
+         plugin.getMessages().broadcast("no-spawn-set", "%arena%", arena.getId());
+        return;
+    }
 
-        for (Map.Entry<EntityType, WaveDefinition.MobSpec> entry : def.vanillaMobs.entrySet()) {
-            EntityType type = entry.getKey();
-            WaveDefinition.MobSpec mob = entry.getValue();
+    Random random = new Random();
+    int radius = 5; // raio em blocos ao redor do spawn
 
-            for (int i = 0; i < mob.getAmount(); i++) {
-                LivingEntity e = (LivingEntity) spawn.getWorld().spawnEntity(spawn, type);
-                e.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(mob.getHealth());
-                e.setHealth(mob.getHealth());
-                e.getAttribute(Attribute.GENERIC_ATTACK_DAMAGE).setBaseValue(mob.getDamage());
-            }
+    for (Map.Entry<EntityType, WaveDefinition.MobSpec> entry : def.vanillaMobs.entrySet()) {
+        EntityType type = entry.getKey();
+        WaveDefinition.MobSpec mob = entry.getValue();
+
+        for (int i = 0; i < mob.getAmount(); i++) {
+            double offsetX = (random.nextDouble() * 2 - 1) * radius;
+            double offsetZ = (random.nextDouble() * 2 - 1) * radius;
+
+            Location loc = spawn.clone().add(offsetX, 0, offsetZ);
+
+            // Ajusta Y para o bloco mais alto do mundo naquela posição
+            int highestY = loc.getWorld().getHighestBlockYAt(loc);
+            loc.setY(highestY + 1); // +1 para o mob nascer em cima do bloco
+
+            LivingEntity e = (LivingEntity) spawn.getWorld().spawnEntity(loc, type);
+            e.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(mob.getHealth());
+            e.setHealth(mob.getHealth());
+            e.getAttribute(Attribute.GENERIC_ATTACK_DAMAGE).setBaseValue(mob.getDamage());
         }
     }
+}
+
 
     // ===== Boss Wave =====
     public boolean isBossWave(int wave) {

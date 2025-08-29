@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
+@SuppressWarnings("unused")
 public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     private ArenaManager arenas;
     private WaveManager waves;
@@ -37,19 +38,20 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     private MessageUtil messages;
 
     @Override
+
     public void onEnable() {
         saveDefaultConfig();
         saveResource("messages.yml", false);
         saveResource("waves.yml", false);
 
-        this.wavesCfg = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "waves.yml"));
-        this.waves = new WaveManager(wavesCfg);
+        this.waves = new WaveManager(this, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "waves.yml")));
+        this.waves = new WaveManager(this, wavesCfg);
         this.messagesCfg = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "messages.yml"));
         this.messages = new MessageUtil(messagesCfg);
 
         double baseHealth = getConfig().getDouble("crystal.base-health", 1000);
         boolean allowPlayerDamage = getConfig().getBoolean("settings.allow-crystal-damage-by-player", false);
-        
+
         this.arenas = new ArenaManager(baseHealth);
         int perKill = getConfig().getInt("points.per-kill", 10);
         this.game = new GameController(this);
@@ -128,7 +130,8 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
             wavesCfg.save(new File(getDataFolder(), "waves.yml"));
         } catch (IOException ignored) {
         }
-        this.waves = new WaveManager(YamlConfiguration.loadConfiguration(new File(getDataFolder(), "waves.yml")));
+        this.waves = new WaveManager(this, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "waves.yml")));
+
     }
 
     public void register(Listener... ls) {

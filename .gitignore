@@ -37,3 +37,8 @@ plugins/*
 # Arquivos YAML de runtime (não versionar configs locais)
 *.yml
 !src/main/resources/*.yml
+
+
+# Outros
+
+*.py

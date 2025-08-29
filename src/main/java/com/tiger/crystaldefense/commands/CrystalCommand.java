@@ -104,7 +104,9 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                 try {
                     GameMode m = GameMode.valueOf(args[2].toUpperCase());
                     a.setMode(m);
-                    plugin.getMessages().send(sender, "mode-set", "%mode%", m.name());
+                    plugin.getMessages().send(sender, "mode-set",
+                            "%arena%", a.getId(),
+                            "%mode%", m.name());
                 } catch (IllegalArgumentException ex) {
                     plugin.getMessages().send(sender, "mode-invalid");
                 }

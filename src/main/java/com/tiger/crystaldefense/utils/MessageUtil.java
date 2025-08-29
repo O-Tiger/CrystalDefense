@@ -1,11 +1,13 @@
 package com.tiger.crystaldefense.utils;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.List;
 
+@SuppressWarnings("deprecation")
 public class MessageUtil {
     private final FileConfiguration config;
     private final String prefix;
@@ -60,4 +62,13 @@ public class MessageUtil {
             sender.sendMessage(colorize(line));
         }
     }
+
+    public void broadcast(String path, String... placeholders) {
+    String msg = get(path);
+    for (int i = 0; i < placeholders.length; i += 2) {
+        msg = msg.replace(placeholders[i], placeholders[i + 1]);
+    }
+    Bukkit.broadcastMessage(msg);
+}
+
 }

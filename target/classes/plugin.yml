@@ -1,5 +1,5 @@
 name: CrystalDefense
-main: com.tiger.crystaldefense.CrystalDefensePlugin
+main: com.tiger.crystaldefense.CrystalDefense
 version: 1.1
 api-version: 1.21
 author: Tiger
@@ -7,15 +7,15 @@ description: Defesa de Cristal - Sistema de waves e proteção em arenas.
 softdepend: [Oraxen, ItemsAdder, MythicMobs, PlaceholderAPI]
 
 commands:
-  crystaldefense:
+  crystal:
     description: Comando principal do CrystalDefense
     aliases: [cd, cdef]
-    usage: /crystaldefense <subcomando>
+    usage: /crystal <subcomando>
 
 permissions:
-  crystaldefense.admin:
+  crystal.admin:
     description: Acesso total aos comandos de administração
     default: op
-  crystaldefense.play:
+  crystal.play:
     description: Permissão para jogar
     default: true

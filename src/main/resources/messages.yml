@@ -58,7 +58,8 @@ messages:
   wave-reward-exp: "&aRecompensa de EXP da wave %wave% = &b%exp%."
   wave-reward-money: "&aRecompensa em dinheiro da wave %wave% = &a$%money%."
   bosswave-set: "&cConfiguração de boss-wave: a cada %every% waves, boss = %boss% com multiplicador %mult%."
-
+  no-spawn-set: "&cA arena %arena% não possui um spawn definido. Use /crystal setspawn <arena>."
+  
   # ===== AJUDA =====
   help: |
     &bCrystalDefense comandos:
