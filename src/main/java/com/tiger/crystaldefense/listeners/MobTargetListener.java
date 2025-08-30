@@ -1,9 +1,11 @@
 package com.tiger.crystaldefense.listeners;
 
+import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityTargetEvent;
 import com.tiger.crystaldefense.CrystalDefense;
+import com.tiger.crystaldefense.model.Arena;
 
 @SuppressWarnings("unused")
 public class MobTargetListener implements Listener {
@@ -14,7 +16,18 @@ public class MobTargetListener implements Listener {
     }
 
     @EventHandler
-    public void onMobTarget(EntityTargetEvent event) {
-        // lógica pra mobs não mirarem em jogadores errados / crystal
+    public void onTarget(EntityTargetEvent e) {
+        if (!(e.getEntity() instanceof Monster))
+            return;
+
+        Arena arena = plugin.findArenaByWorld(e.getEntity().getWorld());
+        if (arena == null)
+            return;
+
+        var crystal = arena.getOrCreateCrystalTarget();
+        if (crystal != null) {
+            e.setTarget(crystal);
+        }
     }
+
 }

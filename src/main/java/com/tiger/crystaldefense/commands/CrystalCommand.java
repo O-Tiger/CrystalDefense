@@ -3,6 +3,10 @@ package com.tiger.crystaldefense.commands;
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.gui.ModeSelectionGUI;
 import com.tiger.crystaldefense.model.GameMode;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
 import org.bukkit.Location;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
@@ -36,7 +40,10 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-create");
                     return true;
                 }
-                var a = plugin.getArenas().createArena(args[1]);
+                Player p = (Player) sender;
+
+                var a = plugin.getArenas().createArena(args[1], p.getLocation(),
+                        plugin.getCfg().getCrystalBaseHealth());
                 plugin.getMessages().send(sender, "arena-created", "%arena%", a.getId());
                 return true;
             }
@@ -226,7 +233,8 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                         int amount = Integer.parseInt(args[4]);
                         double hp = Double.parseDouble(args[5]);
                         double dmg = Double.parseDouble(args[6]);
-                        plugin.getWaves().setMob(index, type, amount, hp, dmg);
+                        plugin.getWaves().setMob(index, type, amount, hp, dmg, 0.0, new HashMap<>(), new ArrayList<>(),
+                                5, 1, 7);
                         plugin.getMessages().send(sender, "wave-mob-set",
                                 "%wave%", String.valueOf(index),
                                 "%mob%", type.name(),
@@ -269,6 +277,12 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                 plugin.reloadConfig();
                 plugin.reloadWaves();
                 plugin.getMessages().send(sender, "reloaded");
+                return true;
+            }
+            case "save" -> {
+                plugin.saveConfig();
+                plugin.saveWaves();
+                plugin.getMessages().send(sender, "saved");
                 return true;
             }
             case "points" -> {
@@ -345,7 +359,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
         java.util.List<String> out = new java.util.ArrayList<>();
         if (args.length == 1) {
             out.addAll(java.util.List.of("help", "create", "remove", "setspawn", "setcrystal", "mode", "gui",
-                    "start", "stop", "freeze", "resume", "complete", "wave", "reload", "points"));
+                    "start", "stop", "freeze", "resume", "complete", "wave", "reload", "save", "points"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("wave")) {
             out.addAll(java.util.List.of("create", "setmob", "removemob", "reward", "rewardexp", "rewardmoney",
                     "bosswave"));

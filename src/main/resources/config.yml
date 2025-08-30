@@ -1,13 +1,11 @@
+# Intervalo em ticks para a task principal
 tick-interval: 20
-crystal-health: 100
+
+# Máximo de jogadores por arena
 max-players: 10
+
+# Nome padrão da arena (se não especificar no /cd create)
 arena-name: "DefaultArena"
-
-
-
-  # ============================
-# CrystalDefense - Configurações Gerais
-# ============================
 
 # Vida base do cristal em cada arena
 crystal:
@@ -20,7 +18,7 @@ points:
 # HUD do jogador (exibida na bossbar)
 hud:
   enabled: true
-  update-interval: 20 # ticks (1 segundo)
+  update-interval: 20 # ticks
   format: "&bCristal: &c%health% ❤ &7| &aWave: %wave% &7| &6Pontos: %points%"
 
 # Modo de jogo padrão ao criar arena

@@ -1,28 +1,24 @@
 package com.tiger.crystaldefense;
 
-import org.bukkit.scheduler.BukkitRunnable;
-
-public class TickTask extends BukkitRunnable {
+public class TickTask {
     private final CrystalDefense plugin;
+    private final int interval;
+    private int taskId;
 
-    public TickTask(CrystalDefense plugin) {
+    public TickTask(CrystalDefense plugin, int interval) {
         this.plugin = plugin;
-    }
-
-    @Override
-    public void run() {
-        // Chamado a cada tick (~50ms)
-        // Exemplo: atualizar arenas em andamento
-        if (plugin.getArenas() != null) {
-            plugin.getArenas().tick();
-        }
+        this.interval = interval;
     }
 
     public void start() {
-        this.runTaskTimer(plugin, 1L, 1L); // 1 tick de delay, roda a cada tick
+        this.taskId = plugin.getServer().getScheduler().scheduleSyncRepeatingTask(plugin, this::tick, 0L, interval);
     }
 
     public void stop() {
-        this.cancel();
+        plugin.getServer().getScheduler().cancelTask(taskId);
+    }
+
+    private void tick() {
+        // lógica atual
     }
 }

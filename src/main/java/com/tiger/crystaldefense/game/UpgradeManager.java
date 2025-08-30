@@ -35,10 +35,7 @@ public class UpgradeManager {
         if (points.get(p) < cost)
             return false;
         points.set(p, points.get(p) - cost);
-        // aqui você poderia persistir um buff de redução de dano em um Map<UUID,
-        // Double>
-        // por simplicidade, use Placeholder/ActionBar para feedback. A lógica concreta
-        // pode ser aplicada no CombatListener.
+       
         return true;
     }
 

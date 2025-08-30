@@ -1,5 +1,6 @@
 package com.tiger.crystaldefense.game;
 
+import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.crystal.Crystal;
 import com.tiger.crystaldefense.model.Arena;
 import org.bukkit.Location;
@@ -9,15 +10,22 @@ import java.util.Map;
 
 public class GameManager {
     private final Map<String, Arena> arenas;
+    private final CrystalDefense plugin;
 
-    public GameManager() {
+    public GameManager(CrystalDefense plugin) {
+        this.plugin = plugin;
         this.arenas = new HashMap<>();
     }
 
     public void createArena(String id, Location crystalLocation, double crystalMaxHealth) {
         if (!arenas.containsKey(id)) {
-            Crystal crystal = new Crystal(crystalLocation);
-            arenas.put(id, new Arena(id, crystal, crystalMaxHealth));
+            Arena arena = new Arena(id, null, crystalMaxHealth);
+            arena.setCrystalLoc(crystalLocation);
+
+            Crystal crystal = Crystal.spawnCrystal(plugin, arena);
+            arena.setCrystal(crystal);
+
+            arenas.put(id, arena);
         }
     }
 

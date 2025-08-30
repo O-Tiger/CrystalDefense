@@ -2,18 +2,17 @@ package com.tiger.crystaldefense.wave;
 
 import org.bukkit.entity.EntityType;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class WaveDefinition {
     private int index;
-
-    // mobs vanilla (tipo -> especificação)
     public Map<EntityType, MobSpec> vanillaMobs = new HashMap<>();
-
-    // nomes de mobs do MythicMobs
     public List<String> mythicMobs;
+    public int rewardExp, rewardMoney;
+    private int radius = 5;
 
     public int getIndex() {
         return index;
@@ -21,6 +20,14 @@ public class WaveDefinition {
 
     public void setIndex(int index) {
         this.index = index;
+    }
+
+    public int getRadius() {
+        return radius;
+    }
+
+    public void setRadius(int radius) {
+        this.radius = radius;
     }
 
     public int getRewardExp() {
@@ -39,16 +46,26 @@ public class WaveDefinition {
         this.rewardMoney = rewardMoney;
     }
 
-    // Classe interna para especificar mob
     public static class MobSpec {
-        private final int amount;
-        private final double health;
-        private final double damage;
+        private final int amount, spawnMin, spawnMax, radius;
+        private final double health, damage, helmetChance;
 
-        public MobSpec(int amount, double health, double damage) {
+        private final Map<String, String> equipment;
+        private final List<String> effects;
+
+        public MobSpec(int amount, double health, double damage,
+                double helmetChance,
+                Map<String, String> equipment,
+                List<String> effects, int spawnMin, int spawnMax, int radius) {
             this.amount = amount;
             this.health = health;
             this.damage = damage;
+            this.spawnMin = spawnMin;
+            this.spawnMax = spawnMax;
+            this.radius = radius;
+            this.helmetChance = helmetChance;
+            this.equipment = equipment != null ? equipment : new HashMap<>();
+            this.effects = effects != null ? effects : new ArrayList<>();
         }
 
         public int getAmount() {
@@ -62,8 +79,29 @@ public class WaveDefinition {
         public double getDamage() {
             return damage;
         }
-    }
 
-    public int rewardExp;
-    public int rewardMoney;
+        public double getHelmetChance() {
+            return helmetChance;
+        }
+
+        public Map<String, String> getEquipment() {
+            return equipment;
+        }
+
+        public List<String> getEffects() {
+            return effects;
+        }
+
+        public int getSpawnMin() {
+            return spawnMin;
+        }
+
+        public int getSpawnMax() {
+            return spawnMax;
+        }
+
+        public int getRadius() {
+            return radius;
+        }
+    }
 }

@@ -33,55 +33,6 @@ public class Arena {
         this.crystalHealth = crystalMaxHealth;
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public Crystal getCrystal() {
-        return crystal;
-    }
-
-    public double getCrystalMaxHealth() {
-        return crystalMaxHealth;
-    }
-
-    public void setCrystalMaxHealth(double crystalMaxHealth) {
-        this.crystalMaxHealth = crystalMaxHealth;
-    }
-
-    public double getCrystalHealth() {
-        return crystalHealth;
-    }
-
-    public void setCrystalHealth(double crystalHealth) {
-        this.crystalHealth = Math.min(crystalHealth, crystalMaxHealth);
-    }
-
-    public void addPlayer(Player player) {
-        players.add(player);
-    }
-
-    public void removePlayer(Player player) {
-        players.remove(player);
-    }
-
-    public Set<Player> getPlayers() {
-        return players;
-    }
-
-    public Location getCrystalLoc() {
-        return crystalLoc; // supondo que você tenha salvo a localização do cristal
-    }
-
-    public void setCrystalLoc(Location loc) {
-        this.crystalLoc = loc; // salva posição
-        if (crystal == null) {
-            crystal = new Crystal(loc);
-        } else {
-            crystal.setLocation(loc);
-        }
-    }
-
     public Entity getOrCreateCrystalVisual() {
         if (crystalVisual == null || !crystalVisual.isValid()) {
             crystalVisual = crystalLoc.getWorld().spawn(crystalLoc, org.bukkit.entity.ArmorStand.class, stand -> {
@@ -101,6 +52,18 @@ public class Arena {
             });
         }
         return crystalEntity;
+    }
+
+    public void damageCrystal(double amount) {
+        if (crystal != null) {
+            crystal.damage(amount);
+            this.crystalHealth = crystal.getHealth();
+        } else {
+            setCrystalHealth(getCrystalHealth() - amount);
+        }
+        if (getCrystalHealth() <= 0) {
+            stop();
+        }
     }
 
     public void removeVisuals() {
@@ -147,6 +110,10 @@ public class Arena {
         return currentWave;
     }
 
+    public void setCurrentWave(int currentWave) {
+        this.currentWave = currentWave;
+    }
+
     public GameMode getMode() {
         return mode;
     }
@@ -162,4 +129,56 @@ public class Arena {
     public void setSpawn(Location spawn) {
         this.spawn = spawn;
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public Crystal getCrystal() {
+        return crystal;
+    }
+
+    public double getCrystalMaxHealth() {
+        return crystalMaxHealth;
+    }
+
+    public void setCrystalMaxHealth(double crystalMaxHealth) {
+        this.crystalMaxHealth = crystalMaxHealth;
+    }
+
+    public double getCrystalHealth() {
+        return crystalHealth;
+    }
+
+    public void setCrystalHealth(double crystalHealth) {
+        this.crystalHealth = Math.min(crystalHealth, crystalMaxHealth);
+    }
+
+    public void addPlayer(Player player) {
+        players.add(player);
+    }
+
+    public void removePlayer(Player player) {
+        players.remove(player);
+    }
+
+    public Set<Player> getPlayers() {
+        return players;
+    }
+
+    public Location getCrystalLoc() {
+        return crystalLoc; // supondo que você tenha salvo a localização do cristal
+    }
+
+    public void setCrystal(Crystal crystal) {
+        this.crystal = crystal;
+        if (crystal != null) {
+            this.crystalHealth = crystal.getHealth();
+        }
+    }
+
+    public void setCrystalLoc(Location loc) {
+        this.crystalLoc = loc; // salva posição
+    }
+
 }

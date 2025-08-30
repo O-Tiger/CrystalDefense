@@ -1,11 +1,12 @@
 package com.tiger.crystaldefense.listeners;
 
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import com.tiger.crystaldefense.CrystalDefense;
 
-@SuppressWarnings("unused")
+
 public class PlayerKillListener implements Listener {
     private final CrystalDefense plugin;
 
@@ -15,6 +16,10 @@ public class PlayerKillListener implements Listener {
 
     @EventHandler
     public void onPlayerKill(PlayerDeathEvent event) {
-        // lógica ao jogador morrer (ex: tirar pontos, respawn, etc.)
+        if (event.getEntity().getKiller() instanceof Player killer) {
+            int points = plugin.getCfg().getPointsPerKill();
+            plugin.getPoints().add(killer, points);
+            killer.sendMessage("§6+ " + points + " pontos");
+        }
     }
 }

@@ -3,6 +3,9 @@ package com.tiger.crystaldefense.listeners;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
 
@@ -24,6 +27,29 @@ public class CrystalBreakListener implements Listener {
         if (event.getBlock().getLocation().equals(arena.getCrystalLoc())) {
             event.setCancelled(true);
             plugin.getMessages().send(event.getPlayer(), "cannot-break-crystal");
+        }
+    }
+
+    @EventHandler
+    public void onCrystalDamage(EntityDamageByEntityEvent e) {
+        Arena arena = plugin.findArenaByCrystalEntity(e.getEntity().getUniqueId());
+        if (arena == null)
+            return;
+
+        if (!plugin.getCfg().allowCrystalDamageByPlayer()) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onCrystalDamage(EntityDamageEvent e) {
+        var arena = plugin.findArenaByCrystalEntity(e.getEntity().getUniqueId());
+        if (arena == null)
+            return;
+
+        // Cancela todo dano externo
+        if (!plugin.getCfg().allowCrystalDamageByPlayer()) {
+            e.setCancelled(true);
         }
     }
 

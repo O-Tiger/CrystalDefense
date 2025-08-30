@@ -7,17 +7,20 @@ prefix: "&8[&bCrystalDefense&8] "
 
 messages:
   # ===== SISTEMA =====
+
   no-permission: "&cVocê não tem permissão."
   only-ingame: "&cSomente jogadores podem usar este comando."
   reloaded: "&aConfigurações e waves recarregadas."
   your-points: "&eVocê possui &a%points% pontos."
+  saved: "&aConfigurações e waves salvas."
 
   # ===== USAGE =====
+
   usage-create: "&7Uso: /crystal create <arena>"
   usage-remove: "&7Uso: /crystal remove <arena>"
   usage-setspawn: "&7Uso: /crystal setspawn <arena>"
   usage-setcrystal: "&7Uso: /crystal setcrystal <arena>"
-  usage-mode: "&7Uso: /crystal mode <arena> <solo|coop|competitive|pvp>"
+  usage-mode: "&7Uso: /crystal mode <arena> <solo | coop | competitive | pvp>"
   usage-start: "&7Uso: /crystal start <arena> <wave>"
   usage-stop: "&7Uso: /crystal stop <arena>"
   usage-freeze: "&7Uso: /crystal freeze <arena>"
@@ -32,6 +35,7 @@ messages:
   usage-bosswave: "&7Uso: /crystal bosswave <every> <bossName> <healthMultiplier>"
 
   # ===== ARENA =====
+
   arena-created: "&aArena &e%arena% &acriada com sucesso."
   arena-removed: "&cArena removida com sucesso."
   arena-not-found: "&cArena não encontrada."
@@ -49,6 +53,7 @@ messages:
   welcome: "&aBem-vindo ao &bCrystalDefense!"
   
   # ===== WAVES =====
+
   wave-start: "&eWave %wave% iniciada!"
   wave-complete: "&aWave concluída, avançando."
   wave-created: "&aWave %wave% criada."
@@ -61,11 +66,12 @@ messages:
   no-spawn-set: "&cA arena %arena% não possui um spawn definido. Use /crystal setspawn <arena>."
   
   # ===== AJUDA =====
+
   help: |
     &bCrystalDefense comandos:
-    &f/crystal create <arena>  &8|&7 remove/setspawn/setcrystal/mode/gui
-    &f/crystal start <arena> <wave>  &8|&7 stop/freeze/resume/complete
-    &f/crystal wave create <idx>  &8|&7 setmob/removemob/reward/rewardexp/rewardmoney
+    &f/crystal create <arena>  &8|&7 remove | setspawn | setcrystal | mode | gui
+    &f/crystal start <arena> <wave>  &8|&7 stop | freeze | resume | complete
+    &f/crystal wave create <idx>  &8|&7 setmob | removemob | reward | rewardexp | rewardmoney
     &f/crystal reload  &8|&7 crystal points
   help-wave: |
     &bWave edição:

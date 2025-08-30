@@ -1,41 +1,46 @@
 package com.tiger.crystaldefense;
 
-import com.tiger.crystaldefense.api.CrystalDefenseAPI;
-import com.tiger.crystaldefense.arena.ArenaManager;
+import com.tiger.crystaldefense.placeholders.CrystalExpansion;
 import com.tiger.crystaldefense.commands.CrystalCommand;
+import com.tiger.crystaldefense.api.CrystalDefenseAPI;
 import com.tiger.crystaldefense.game.GameController;
 import com.tiger.crystaldefense.game.UpgradeManager;
-import com.tiger.crystaldefense.listeners.*;
-import com.tiger.crystaldefense.model.Arena;
-import com.tiger.crystaldefense.placeholders.CrystalExpansion;
 import com.tiger.crystaldefense.points.PointService;
+import com.tiger.crystaldefense.arena.ArenaManager;
+import com.tiger.crystaldefense.utils.ConfigUtil;
 import com.tiger.crystaldefense.utils.MessageUtil;
 import com.tiger.crystaldefense.wave.WaveManager;
+import com.tiger.crystaldefense.model.Arena;
+import com.tiger.crystaldefense.listeners.*;
+
 import net.milkbowl.vault.economy.Economy;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
+
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.event.Listener;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.event.Listener;
+import org.bukkit.entity.Player;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
+import java.io.File;
 
 @SuppressWarnings("unused")
 public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
-    private ArenaManager arenas;
-    private WaveManager waves;
-    private GameController game;
-    private UpgradeManager upgrades;
-    private PointService points;
+    private FileConfiguration messagesCfg;
     private FileConfiguration wavesCfg;
+    private UpgradeManager upgrades;
+    private ConfigUtil configUtil;
+    private MessageUtil messages;
+    private ArenaManager arenas;
+    private GameController game;
+    private PointService points;
+    private WaveManager waves;
     private TickTask tickTask;
     private Economy economy;
-    private FileConfiguration messagesCfg;
-    private MessageUtil messages;
 
     @Override
 
@@ -44,16 +49,20 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
         saveResource("messages.yml", false);
         saveResource("waves.yml", false);
 
-        this.waves = new WaveManager(this, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "waves.yml")));
+        this.configUtil = new ConfigUtil(this);
+
+        File wavesFile = new File(getDataFolder(), "waves.yml");
+        this.wavesCfg = YamlConfiguration.loadConfiguration(wavesFile);
         this.waves = new WaveManager(this, wavesCfg);
+
         this.messagesCfg = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "messages.yml"));
         this.messages = new MessageUtil(messagesCfg);
 
-        double baseHealth = getConfig().getDouble("crystal.base-health", 1000);
-        boolean allowPlayerDamage = getConfig().getBoolean("settings.allow-crystal-damage-by-player", false);
+        double baseHealth = configUtil.getCrystalBaseHealth();
+        boolean allowPlayerDamage = configUtil.allowCrystalDamageByPlayer();
+        int perKill = configUtil.getPointsPerKill();
 
         this.arenas = new ArenaManager(baseHealth);
-        int perKill = getConfig().getInt("points.per-kill", 10);
         this.game = new GameController(this);
         this.points = new PointService();
         this.upgrades = new UpgradeManager(this, points);
@@ -71,7 +80,7 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
                 new PvPListener(this),
                 new ModeGuiListener(this));
 
-        this.tickTask = new TickTask(this);
+        this.tickTask = new TickTask(this, configUtil.getTickInterval());
         this.tickTask.start();
 
         // Vault (opcional)
@@ -84,6 +93,7 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
         // PlaceholderAPI expansion
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             new CrystalExpansion(this).register();
+            getLogger().info("PAPI Carregado. Suporte a placeholders melhorado");
         }
 
         // Expor API via ServicesManager
@@ -126,12 +136,24 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     }
 
     public void reloadWaves() {
-        try {
-            wavesCfg.save(new File(getDataFolder(), "waves.yml"));
-        } catch (IOException ignored) {
-        }
-        this.waves = new WaveManager(this, YamlConfiguration.loadConfiguration(new File(getDataFolder(), "waves.yml")));
+        File wavesFile = new File(getDataFolder(), "waves.yml");
 
+        this.wavesCfg = YamlConfiguration.loadConfiguration(wavesFile);
+
+        this.waves = new WaveManager(this, wavesCfg);
+
+        getLogger().info("[CrystalDefense] waves.yml recarregado!");
+    }
+
+    public void saveWaves() {
+        File wavesFile = new File(getDataFolder(), "waves.yml");
+        try {
+            wavesCfg.save(wavesFile);
+            getLogger().info("[CrystalDefense] waves.yml salvo!");
+        } catch (IOException e) {
+            getLogger().warning("[CrystalDefense] Não foi possível salvar waves.yml!");
+            e.printStackTrace();
+        }
     }
 
     public void register(Listener... ls) {
@@ -186,12 +208,12 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     }
 
     @Override
-    public int getPlayerPoints(org.bukkit.entity.Player player) {
+    public int getPlayerPoints(Player player) {
         return points.get(player);
     }
 
     @Override
-    public void addPlayerPoints(org.bukkit.entity.Player player, int amount) {
+    public void addPlayerPoints(Player player, int amount) {
         points.add(player, amount);
     }
 
@@ -209,5 +231,9 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
 
     public MessageUtil getMessages() {
         return messages;
+    }
+
+    public ConfigUtil getCfg() {
+        return configUtil;
     }
 }

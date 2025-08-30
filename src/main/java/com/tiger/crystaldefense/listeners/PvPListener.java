@@ -17,20 +17,11 @@ public class PvPListener implements Listener {
     }
 
     @EventHandler
-    public void onPvP(EntityDamageByEntityEvent e) {
-        if (!(e.getEntity() instanceof Player victim))
-            return;
-        if (!(e.getDamager() instanceof Player damager))
-            return;
-
-        Arena a = plugin.findArenaByWorld(victim.getWorld());
-        if (a == null)
-            return;
-
-        boolean configAllows = plugin.getConfig().getBoolean("gameplay.allow_pvp_damage", false);
-        if (a.getMode() == GameMode.PVP && configAllows)
-            return;
-
-        e.setCancelled(true);
+    public void onDamage(EntityDamageByEntityEvent e) {
+        if (e.getEntity() instanceof Player && e.getDamager() instanceof Player) {
+            if (!plugin.getCfg().getDefaultMode().equalsIgnoreCase("pvp")) {
+                e.setCancelled(true);
+            }
+        }
     }
 }

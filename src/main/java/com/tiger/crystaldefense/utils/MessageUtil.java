@@ -4,8 +4,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+
+import com.tiger.crystaldefense.model.Arena;
 
 import java.util.List;
+import java.util.Map;
 
 @SuppressWarnings("deprecation")
 public class MessageUtil {
@@ -37,6 +41,18 @@ public class MessageUtil {
         return colorize(raw);
     }
 
+    public String get(String key, Map<String, String> replacements) {
+        String raw = config.getString("messages." + key, key);
+
+        if (replacements != null) {
+            for (Map.Entry<String, String> entry : replacements.entrySet()) {
+                raw = raw.replace(entry.getKey(), entry.getValue());
+            }
+        }
+
+        return ChatColor.translateAlternateColorCodes('&', raw);
+    }
+
     /**
      * Envia mensagem única.
      */
@@ -64,11 +80,18 @@ public class MessageUtil {
     }
 
     public void broadcast(String path, String... placeholders) {
-    String msg = get(path);
-    for (int i = 0; i < placeholders.length; i += 2) {
-        msg = msg.replace(placeholders[i], placeholders[i + 1]);
+        String msg = get(path);
+        for (int i = 0; i < placeholders.length; i += 2) {
+            msg = msg.replace(placeholders[i], placeholders[i + 1]);
+        }
+        Bukkit.broadcastMessage(msg);
     }
-    Bukkit.broadcastMessage(msg);
-}
+
+    public void broadcast(Arena arena, String key, Map<String, String> replacements) {
+        String msg = get(key, replacements);
+        for (Player p : arena.getPlayers()) {
+            p.sendMessage(msg);
+        }
+    }
 
 }

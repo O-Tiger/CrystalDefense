@@ -1,17 +1,14 @@
 # ============================
 # Arquivos do Maven
 # ============================
-target/**/*.class
+target/classes/com/tiger/crystaldefense/**/*.class
+target/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
 pom.xml.next
 release.properties
-target/
-target/maven-archiver/
-target/maven-status/
-target/*
-!target/*.jar
+
 # ============================
 # IntelliJ IDEA
 # ============================

@@ -4,6 +4,7 @@ import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 @SuppressWarnings("deprecation")
@@ -16,7 +17,7 @@ public class CrystalExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getIdentifier() {
-        return "crystaldefense";
+        return "crystal"; // %crystal_wave%, %crystal_health%, etc
     }
 
     @Override
@@ -58,6 +59,26 @@ public class CrystalExpansion extends PlaceholderExpansion {
                 if (player == null || player.getPlayer() == null)
                     return "0";
                 return String.valueOf(plugin.getPoints().get(player.getPlayer()));
+        }
+        return null;
+    }
+
+    @Override
+    public String onPlaceholderRequest(Player p, String params) {
+        if (p == null)
+            return "";
+
+        Arena arena = plugin.getArenas().getArenaByPlayer(p);
+        if (arena == null)
+            return "";
+
+        switch (params.toLowerCase()) {
+            case "wave":
+                return String.valueOf(arena.getCurrentWave());
+            case "health":
+                return String.valueOf((int) arena.getCrystalHealth());
+            case "points":
+                return String.valueOf(plugin.getPoints().get(p));
         }
         return null;
     }
