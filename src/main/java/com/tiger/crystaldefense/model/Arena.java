@@ -1,10 +1,10 @@
 package com.tiger.crystaldefense.model;
 
 import com.tiger.crystaldefense.crystal.Crystal;
-
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.Location;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -12,12 +12,10 @@ public class Arena {
     private final String id;
     private Crystal crystal;
     private Location crystalLoc;
-
+    private Entity crystalTarget;
     private double crystalMaxHealth;
     private double crystalHealth;
     private Location spawn;
-    private Entity crystalEntity;
-    private Entity crystalVisual;
     private final Set<Player> players = new HashSet<>();
 
     private boolean running;
@@ -33,27 +31,6 @@ public class Arena {
         this.crystalHealth = crystalMaxHealth;
     }
 
-    public Entity getOrCreateCrystalVisual() {
-        if (crystalVisual == null || !crystalVisual.isValid()) {
-            crystalVisual = crystalLoc.getWorld().spawn(crystalLoc, org.bukkit.entity.ArmorStand.class, stand -> {
-                stand.setInvisible(true);
-                stand.setInvulnerable(true);
-                stand.setMarker(true);
-                stand.getEquipment().setHelmet(new org.bukkit.inventory.ItemStack(org.bukkit.Material.END_CRYSTAL));
-            });
-        }
-        return crystalVisual;
-    }
-
-    public Entity getOrCreateCrystalTarget() {
-        if (crystalEntity == null || !crystalEntity.isValid()) {
-            crystalEntity = crystalLoc.getWorld().spawn(crystalLoc, org.bukkit.entity.EnderCrystal.class, e -> {
-                e.setInvulnerable(true);
-            });
-        }
-        return crystalEntity;
-    }
-
     public void damageCrystal(double amount) {
         if (crystal != null) {
             crystal.damage(amount);
@@ -63,17 +40,6 @@ public class Arena {
         }
         if (getCrystalHealth() <= 0) {
             stop();
-        }
-    }
-
-    public void removeVisuals() {
-        if (crystalEntity != null) {
-            crystalEntity.remove();
-            crystalEntity = null;
-        }
-        if (crystalVisual != null) {
-            crystalVisual.remove();
-            crystalVisual = null;
         }
     }
 
@@ -92,6 +58,27 @@ public class Arena {
         this.paused = false;
         this.currentWave = 0;
         players.clear();
+        removeVisuals();
+    }
+
+    public Entity getOrCreateCrystalTarget() {
+        if (crystalLoc == null)
+            return null;
+
+        if (crystalTarget == null || !crystalTarget.isValid()) {
+            crystalTarget = crystalLoc.getWorld().spawn(crystalLoc, org.bukkit.entity.ArmorStand.class, stand -> {
+                stand.setInvisible(true);
+                stand.setInvulnerable(false);
+                stand.setMarker(true);
+                stand.setCustomNameVisible(true);
+                stand.setGravity(false);
+            });
+        }
+        return crystalTarget;
+    }
+
+    public Entity getCrystalTarget() {
+        return crystalTarget;
     }
 
     public boolean isRunning() {
@@ -138,6 +125,10 @@ public class Arena {
         return crystal;
     }
 
+    public boolean hasCrystal() {
+        return crystal != null && !crystal.isDead();
+    }
+
     public double getCrystalMaxHealth() {
         return crystalMaxHealth;
     }
@@ -167,18 +158,26 @@ public class Arena {
     }
 
     public Location getCrystalLoc() {
-        return crystalLoc; // supondo que você tenha salvo a localização do cristal
+        return crystalLoc;
     }
 
     public void setCrystal(Crystal crystal) {
         this.crystal = crystal;
-        if (crystal != null) {
-            this.crystalHealth = crystal.getHealth();
-        }
     }
 
     public void setCrystalLoc(Location loc) {
-        this.crystalLoc = loc; // salva posição
+        this.crystalLoc = loc;
+    }
+
+    public void removeVisuals() {
+        if (crystalTarget != null) {
+            crystalTarget.remove();
+            crystalTarget = null;
+        }
+        if (crystal != null && crystal.getEntity() != null && !crystal.getEntity().isDead()) {
+            crystal.getEntity().remove();
+            crystal = null;
+        }
     }
 
 }

@@ -7,7 +7,6 @@ import org.bukkit.event.entity.EntityTargetEvent;
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
 
-@SuppressWarnings("unused")
 public class MobTargetListener implements Listener {
     private final CrystalDefense plugin;
 
@@ -24,10 +23,9 @@ public class MobTargetListener implements Listener {
         if (arena == null)
             return;
 
-        var crystal = arena.getOrCreateCrystalTarget();
-        if (crystal != null) {
-            e.setTarget(crystal);
+        var target = arena.getOrCreateCrystalTarget();
+        if (target != null && target.isValid()) {
+            e.setTarget(target); 
         }
     }
-
 }

@@ -20,16 +20,14 @@ public class Crystal {
     }
 
     public static Crystal spawnCrystal(CrystalDefense plugin, Arena arena) {
-        if (arena.getCrystalLoc() == null) {
-            return null;
-        }
-
-        // Spawna a entidade vanilla
         Location loc = arena.getCrystalLoc();
+        if (loc == null)
+            return null;
+
         EnderCrystal e = loc.getWorld().spawn(loc, EnderCrystal.class);
         e.setShowingBottom(false);
 
-        // Cria wrapper do plugin
+
         double baseHealth = plugin.getCfg().getCrystalBaseHealth();
         Crystal c = new Crystal(plugin, loc, e, baseHealth);
 

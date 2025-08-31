@@ -2,6 +2,7 @@ package com.tiger.crystaldefense.commands;
 
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.gui.ModeSelectionGUI;
+import com.tiger.crystaldefense.model.Arena;
 import com.tiger.crystaldefense.model.GameMode;
 
 import java.util.ArrayList;
@@ -41,9 +42,9 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 Player p = (Player) sender;
-
-                var a = plugin.getArenas().createArena(args[1], p.getLocation(),
+                Arena a = plugin.getArenas().createArena(args[1], p.getLocation(),
                         plugin.getCfg().getCrystalBaseHealth());
+
                 plugin.getMessages().send(sender, "arena-created", "%arena%", a.getId());
                 return true;
             }
@@ -65,7 +66,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-setspawn");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;
@@ -83,15 +84,13 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-setcrystal");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;
                 }
                 Location l = p.getLocation().getBlock().getLocation();
                 a.setCrystalLoc(l);
-                a.getOrCreateCrystalTarget();
-                a.getOrCreateCrystalVisual();
                 plugin.getMessages().send(sender, "crystal-set",
                         "%x%", String.valueOf(l.getBlockX()),
                         "%y%", String.valueOf(l.getBlockY()),
@@ -103,7 +102,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-mode");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;
@@ -124,7 +123,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "only-ingame");
                     return true;
                 }
-                var a = plugin.getAnyRunningArena();
+                Arena a = plugin.getAnyRunningArena();
                 if (a == null) {
                     plugin.getMessages().send(sender, "no-running-arena");
                     return true;
@@ -139,7 +138,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-start");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;
@@ -154,7 +153,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-stop");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;
@@ -168,7 +167,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-freeze");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;
@@ -182,7 +181,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-resume");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;
@@ -196,7 +195,7 @@ public class CrystalCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessages().send(sender, "usage-complete");
                     return true;
                 }
-                var a = plugin.getArenas().getArena(args[1]);
+                Arena a = plugin.getArenas().getArena(args[1]);
                 if (a == null) {
                     plugin.getMessages().send(sender, "arena-not-found");
                     return true;

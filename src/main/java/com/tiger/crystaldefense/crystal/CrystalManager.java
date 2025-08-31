@@ -17,13 +17,17 @@ public class CrystalManager {
         if (arena.getCrystalLoc() == null)
             return null;
 
-        Location loc = arena.getCrystalLoc();
-        EnderCrystal e = loc.getWorld().spawn(loc, EnderCrystal.class);
-        e.setShowingBottom(false);
+        Crystal crystal = Crystal.spawnCrystal(plugin, arena);
+        arena.setCrystal(crystal);
+        return crystal;
+    }
 
-        Crystal c = new Crystal(plugin, loc, e, plugin.getCfg().getCrystalBaseHealth());
-        arena.setCrystal(c);
-
-        return c;
+    public void damageCrystal(Arena arena, double amount) {
+        if (arena.hasCrystal()) {
+            arena.getCrystal().damage(amount);
+            if (arena.getCrystal().isDead()) {
+                arena.stop();
+            }
+        }
     }
 }

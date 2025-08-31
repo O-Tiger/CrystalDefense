@@ -19,20 +19,19 @@ public class MobAttackCrystalListener implements Listener {
 
     @EventHandler
     public void onMobAttackCrystal(EntityDamageByEntityEvent e) {
-        if (!(e.getDamager() instanceof LivingEntity damager))
-            return;
-
         Arena arena = plugin.findArenaByCrystalEntity(e.getEntity().getUniqueId());
         if (arena == null)
             return;
 
-        boolean crit = damager.getLocation().getY() > e.getEntity().getLocation().getY() + 1.1;
-        double dmg = crit ? 5 : 1;
+        if (arena.getCrystalTarget() != null &&
+                arena.getCrystalTarget().getUniqueId().equals(e.getEntity().getUniqueId())) {
 
-        arena.damageCrystal(dmg); 
+            e.setCancelled(true);
+            double dmg = (e.getDamager().getLocation().getY() > e.getEntity().getLocation().getY() + 1.1) ? 5 : 1;
+            arena.damageCrystal(dmg);
 
-        // Mensagem de broadcast
-        plugin.getMessages().broadcast(arena, "crystal-damage",
-                Map.of("%health%", String.valueOf(arena.getCrystalHealth())));
+            plugin.getMessages().broadcast(arena, "crystal-damage",
+                    Map.of("%health%", String.valueOf((int) arena.getCrystal().getHealth())));
+        }
     }
 }

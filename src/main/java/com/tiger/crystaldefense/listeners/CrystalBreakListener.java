@@ -43,7 +43,7 @@ public class CrystalBreakListener implements Listener {
 
     @EventHandler
     public void onCrystalDamage(EntityDamageEvent e) {
-        var arena = plugin.findArenaByCrystalEntity(e.getEntity().getUniqueId());
+        Arena arena = plugin.findArenaByCrystalEntity(e.getEntity().getUniqueId());
         if (arena == null)
             return;
 

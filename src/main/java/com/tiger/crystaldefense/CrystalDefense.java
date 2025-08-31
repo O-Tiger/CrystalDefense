@@ -106,8 +106,6 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     public void onDisable() {
         if (tickTask != null)
             tickTask.stop();
-        for (Arena a : arenas.all())
-            a.removeVisuals();
         getLogger().info("CrystalDefense desabilitado.");
     }
 
@@ -163,8 +161,10 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
 
     public Arena findArenaByCrystalEntity(UUID uuid) {
         for (Arena a : arenas.all()) {
-            var target = a.getOrCreateCrystalTarget();
-            if (target != null && target.getUniqueId().equals(uuid))
+            if (a.getCrystalTarget() != null && a.getCrystalTarget().getUniqueId().equals(uuid))
+                return a;
+            if (a.getCrystal() != null && a.getCrystal().getEntity() != null
+                    && a.getCrystal().getEntity().getUniqueId().equals(uuid))
                 return a;
         }
         return null;

@@ -1,5 +1,6 @@
 package com.tiger.crystaldefense.arena;
 
+import com.tiger.crystaldefense.crystal.Crystal;
 import com.tiger.crystaldefense.model.Arena;
 
 import org.bukkit.Location;
@@ -15,17 +16,24 @@ public class ArenaManager {
         this.crystalMaxHealth = crystalMaxHealth;
     }
 
-    public Arena createArena(String id, Location crystalLocation, double crystalMaxHealth) {
-        if (!arenas.containsKey(id)) {
-            Arena arena = new Arena(id, null, crystalMaxHealth);
-            arena.setCrystalLoc(crystalLocation);
-            arenas.put(id, arena);
-            return arena;
-        }
-        return arenas.get(id);
+  public Arena createArena(String id, Location crystalLocation, double crystalMaxHealth) {
+    // Se já existe, apenas retorna
+    if (arenas.containsKey(id.toLowerCase())) {
+        return arenas.get(id.toLowerCase());
     }
 
+    // Cria nova arena
+    Arena arena = new Arena(id, null, crystalMaxHealth);
+    arena.setCrystalLoc(crystalLocation);
+
+    arenas.put(id.toLowerCase(), arena);
+    return arena;
+}
+
+
     public Arena getArena(String id) {
+        if (id == null)
+            return null;
         return arenas.get(id.toLowerCase());
     }
 
