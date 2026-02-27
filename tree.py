@@ -2,7 +2,7 @@ import os
 import fnmatch
 
 # === CONFIGURAÇÃO ===
-project_path = "C:\\Users\\Paulo\\OneDrive\\Documents\\Projetos\\Minecraft\\Plugins\\CrystalDefense" 
+project_path = "" 
 
 # Itens a serem ignorados (pode usar padrões, como no .gitignore)
 ignore_patterns = [
