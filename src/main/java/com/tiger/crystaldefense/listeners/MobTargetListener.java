@@ -1,11 +1,11 @@
 package com.tiger.crystaldefense.listeners;
 
+import com.tiger.crystaldefense.CrystalDefense;
+import com.tiger.crystaldefense.model.Arena;
 import org.bukkit.entity.Monster;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityTargetEvent;
-import com.tiger.crystaldefense.CrystalDefense;
-import com.tiger.crystaldefense.model.Arena;
 
 public class MobTargetListener implements Listener {
     private final CrystalDefense plugin;
@@ -16,16 +16,27 @@ public class MobTargetListener implements Listener {
 
     @EventHandler
     public void onTarget(EntityTargetEvent e) {
-        if (!(e.getEntity() instanceof Monster))
-            return;
+        if (!(e.getEntity() instanceof Monster monster)) return;
 
-        Arena arena = plugin.findArenaByWorld(e.getEntity().getWorld());
-        if (arena == null)
-            return;
+        Arena arena = plugin.findArenaByWorld(monster.getWorld());
+        if (arena == null) return;
 
-        var target = arena.getOrCreateCrystalTarget();
+        // só mobs spawnados pela arena podem mirar no cristal
+        if (!arena.isSpawnedEntity(monster.getUniqueId())) return;
+
+        // garante que o alvo existe (villager do Villager)
+        var target = arena.getCrystalTarget();
+        if (target == null || !target.isValid()) {
+            // se ainda não existe, cria via marker
+            if (arena.getCrystalLoc() != null) {
+                arena.getMarker().spawnVisualCrystal();
+                target = arena.getCrystalTarget();
+            }
+        }
+
+        // define como alvo do mob
         if (target != null && target.isValid()) {
-            e.setTarget(target); 
+            e.setTarget(target);
         }
     }
 }

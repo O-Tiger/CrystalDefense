@@ -2,6 +2,8 @@ package com.tiger.crystaldefense.wave;
 
 import com.tiger.crystaldefense.model.Arena;
 import com.tiger.crystaldefense.CrystalDefense;
+
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class WaveTask extends BukkitRunnable {
@@ -21,18 +23,26 @@ public class WaveTask extends BukkitRunnable {
             cancel();
             return;
         }
-
-        // Spawn da wave
         plugin.getWaves().spawnWave(arena, currentWave);
-
-        // Avança para a próxima wave
         currentWave++;
         arena.setCurrentWave(currentWave);
 
-        // Se for wave de boss
         if (plugin.getWaves().isBossWave(currentWave)) {
             plugin.getLogger().info("Wave " + currentWave + " é de BOSS!");
-            // chamar spawn do boss futuramente
+
         }
     }
+
+    public void rewardWave(Arena arena, int waveIndex) {
+        var wave = plugin.getWaves().getWave(waveIndex);
+        if (wave == null)
+            return;
+
+        int reward = wave.getRewardPoints();
+        for (Player p : arena.getPlayers()) {
+            plugin.getPoints().add(p, reward);
+            plugin.getMessages().send(p, "wave-points", arena);
+        }
+    }
+
 }

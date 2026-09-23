@@ -11,7 +11,7 @@ public class WaveDefinition {
     private int index;
     public Map<EntityType, MobSpec> vanillaMobs = new HashMap<>();
     public List<String> mythicMobs;
-    public int rewardExp, rewardMoney;
+    public int rewardExp, rewardMoney, rewardPoints;
     private int radius = 5;
 
     public int getIndex() {
@@ -44,6 +44,14 @@ public class WaveDefinition {
 
     public void setRewardMoney(int rewardMoney) {
         this.rewardMoney = rewardMoney;
+    }
+
+    public int getRewardPoints() {
+        return rewardPoints;
+    }
+
+    public void setRewardPoints(int rewardPoints) {
+        this.rewardPoints = rewardPoints;
     }
 
     public static class MobSpec {

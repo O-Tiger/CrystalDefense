@@ -20,6 +20,7 @@ public class GameController {
                 arena.setCrystal(c);
             }
         }
+        arena.getOrCreateCrystalTarget();
         arena.start(wave);
         plugin.getWaves().spawnWave(arena, wave);
         plugin.getLogger().info("Wave " + wave + " iniciada na arena " + arena.getId());

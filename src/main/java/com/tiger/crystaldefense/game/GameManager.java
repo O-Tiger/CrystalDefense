@@ -19,7 +19,7 @@ public class GameManager {
 
     public void createArena(String id, Location crystalLocation, double crystalMaxHealth) {
         if (!arenas.containsKey(id)) {
-            Arena arena = new Arena(id, null, crystalMaxHealth);
+            Arena arena = new Arena(plugin, id, null, crystalMaxHealth);
             arena.setCrystalLoc(crystalLocation);
 
             Crystal crystal = Crystal.spawnCrystal(plugin, arena);

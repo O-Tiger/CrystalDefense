@@ -1,8 +1,5 @@
 package com.tiger.crystaldefense.crystal;
 
-import org.bukkit.Location;
-import org.bukkit.entity.EnderCrystal;
-
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
 
@@ -18,16 +15,21 @@ public class CrystalManager {
             return null;
 
         Crystal crystal = Crystal.spawnCrystal(plugin, arena);
-        arena.setCrystal(crystal);
         return crystal;
     }
 
     public void damageCrystal(Arena arena, double amount) {
+
         if (arena.hasCrystal()) {
             arena.getCrystal().damage(amount);
-            if (arena.getCrystal().isDead()) {
-                arena.stop();
-            }
+        } else {
+            arena.setCrystalHealth(arena.getCrystalHealth() - amount);
+        }
+
+        arena.updateCrystalName();
+        if (arena.getCrystalHealth() <= 0) {
+            arena.stop();
         }
     }
+
 }

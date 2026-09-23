@@ -1,22 +1,32 @@
 package com.tiger.crystaldefense.wave;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
+
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.attribute.Attribute;
 
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
-
-import java.util.*;
 
 @SuppressWarnings("deprecation")
 public class WaveManager {
@@ -29,7 +39,7 @@ public class WaveManager {
     private int bossEvery, bossExpReward, bossMoneyReward;
     private String bossName;
     private double bossHealthMultiplier;
-
+    private WaveTask waveTask;
     public WaveManager(CrystalDefense plugin, FileConfiguration wavesConfig) {
         this.plugin = plugin;
         this.backing = wavesConfig;
@@ -98,7 +108,7 @@ public class WaveManager {
                     double damage = mobSec.getDouble("damage", 2);
                     double helmetChance = mobSec.getDouble("helmet-chance", 0.0);
                     int radius = mobSec.getInt("radius", 5);
-                    
+
                     // Equipment
                     Map<String, String> equipment = new HashMap<>();
                     ConfigurationSection eqSec = mobSec.getConfigurationSection("equipment");
@@ -124,7 +134,8 @@ public class WaveManager {
             // recompensas
             int exp = ws.getInt("rewards.exp", 0);
             int money = ws.getInt("rewards.money", 0);
-
+            int points = ws.getInt("rewards.points", 0);
+            def.setRewardPoints(points);
             def.setRewardExp(exp);
             def.setRewardMoney(money);
             waves.put(idx, def);
@@ -216,6 +227,7 @@ public class WaveManager {
 
         int radius = def.getRadius();
         Random rand = this.random;
+        arena.clearSpawnedEntities();
 
         for (Map.Entry<EntityType, WaveDefinition.MobSpec> entry : def.vanillaMobs.entrySet()) {
             EntityType type = entry.getKey();
@@ -243,10 +255,37 @@ public class WaveManager {
                         loc.setY(highestY + 1);
 
                         LivingEntity e = (LivingEntity) spawn.getWorld().spawnEntity(loc, type);
-                        e.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(mob.getHealth());
-                        e.setHealth(mob.getHealth());
-                        e.getAttribute(Attribute.GENERIC_ATTACK_DAMAGE).setBaseValue(mob.getDamage());
 
+                        var attrMaxHp = e.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH);
+
+                        if (attrMaxHp != null) {
+                            attrMaxHp.setBaseValue(mob.getHealth());
+                            e.setHealth(Math.min(mob.getHealth(), attrMaxHp.getBaseValue()));
+                        } else {
+                            // fallback se atributo não existir
+                            try {
+                                e.setHealth(mob.getHealth());
+                            } catch (Throwable ignored) {
+                            }
+                        }
+
+                        var attrDmg = e.getAttribute(org.bukkit.attribute.Attribute.GENERIC_ATTACK_DAMAGE);
+                        if (attrDmg != null) {
+                            attrDmg.setBaseValue(mob.getDamage());
+                        }
+
+                        arena.addSpawnedEntity(e.getUniqueId());
+
+                        if (e instanceof org.bukkit.entity.Monster) {
+                            try {
+                                Entity target = arena.getOrCreateCrystalTarget();
+                                if (target instanceof org.bukkit.entity.LivingEntity livingTarget) {
+                                    ((org.bukkit.entity.Monster) e).setTarget(livingTarget);
+                                }
+                            } catch (Throwable t) {
+                                plugin.getLogger().warning("Erro ao setar target do mob para o cristal");
+                            }
+                        }
                         // ---- EQUIPAMENTO ----
                         EntityEquipment eq = e.getEquipment();
                         if (eq != null) {
@@ -278,6 +317,19 @@ public class WaveManager {
                 }
             }.runTaskTimer(plugin, 0L, 40L);
         }
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+
+                arena.cleanupSpawnedEntities();
+
+                if (arena.getSpawnedEntities().isEmpty()) {
+                    cancel();
+                    waveTask.rewardWave(arena, waveIndex);
+                    spawnWave(arena, waveIndex + 1);
+                }
+            }
+        }.runTaskTimer(plugin, 100L, 100L);
     }
 
     // MARK: ==== Utilities ====

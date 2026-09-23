@@ -2,10 +2,6 @@
 # CrystalDefense - Configurações de Waves
 # ============================
 
-# ============================
-# CrystalDefense - Configurações de Waves
-# ============================
-
 waves:
   1:
     mobs:
@@ -28,7 +24,7 @@ waves:
     rewards:
       exp: 50
       money: 20
-
+      points: 100
   2:
     mobs:
       zombie:
@@ -66,7 +62,7 @@ waves:
     rewards:
       exp: 100
       money: 50
-
+      points: 100
   3:
     mobs:
       zombie:
@@ -98,7 +94,7 @@ waves:
     rewards:
       exp: 150
       money: 70
-
+      points: 100
   4:
     mobs:
       skeleton:
@@ -130,7 +126,7 @@ waves:
     rewards:
       exp: 200
       money: 100
-
+      points: 100
   5:
     mobs:
       zombie:
@@ -162,7 +158,7 @@ waves:
     rewards:
       exp: 250
       money: 150
-
+      points: 500
   6:
     mobs:
       skeleton:
@@ -194,7 +190,7 @@ waves:
     rewards:
       exp: 300
       money: 200
-
+      points: 200
   7:
     mobs:
       zombie:
@@ -226,7 +222,7 @@ waves:
     rewards:
       exp: 350
       money: 250
-
+      points: 200
   8:
     mobs:
       skeleton:
@@ -258,7 +254,7 @@ waves:
     rewards:
       exp: 400
       money: 300
-
+      points: 200
   9:
     mobs:
       zombie:
@@ -290,7 +286,7 @@ waves:
     rewards:
       exp: 500
       money: 350
-
+      points: 200
   10:
     mobs:
       wither_skeleton:
@@ -322,7 +318,7 @@ waves:
     rewards:
       exp: 800
       money: 500
-
+      points: 1000
   boss-wave:
     every: 5
     boss: "zombieboss"

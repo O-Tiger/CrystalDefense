@@ -1,6 +1,6 @@
 package com.tiger.crystaldefense.arena;
 
-import com.tiger.crystaldefense.crystal.Crystal;
+import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
 
 import org.bukkit.Location;
@@ -10,26 +10,29 @@ import java.util.*;
 
 public class ArenaManager {
     private final Map<String, Arena> arenas = new HashMap<>();
+    
+    @SuppressWarnings("unused")
     private final double crystalMaxHealth;
+    private final CrystalDefense plugin;
 
-    public ArenaManager(double crystalMaxHealth) {
+    public ArenaManager(CrystalDefense plugin, double crystalMaxHealth) {
         this.crystalMaxHealth = crystalMaxHealth;
+        this.plugin = plugin;
     }
 
-  public Arena createArena(String id, Location crystalLocation, double crystalMaxHealth) {
-    // Se já existe, apenas retorna
-    if (arenas.containsKey(id.toLowerCase())) {
-        return arenas.get(id.toLowerCase());
+    public Arena createArena(String id, Location crystalLocation, double crystalMaxHealth) {
+        // Se já existe, apenas retorna
+        if (arenas.containsKey(id.toLowerCase())) {
+            return arenas.get(id.toLowerCase());
+        }
+
+        // Cria nova arena
+        Arena arena = new Arena(plugin, id, null, crystalMaxHealth);
+        arena.setCrystalLoc(crystalLocation);
+
+        arenas.put(id.toLowerCase(), arena);
+        return arena;
     }
-
-    // Cria nova arena
-    Arena arena = new Arena(id, null, crystalMaxHealth);
-    arena.setCrystalLoc(crystalLocation);
-
-    arenas.put(id.toLowerCase(), arena);
-    return arena;
-}
-
 
     public Arena getArena(String id) {
         if (id == null)
@@ -68,5 +71,13 @@ public class ArenaManager {
         for (Arena a : arenas.values()) {
             a.tick();
         }
+    }
+
+    public Arena getAnyRunningArena() {
+        for (Arena a : arenas.values()) {
+            if (a.isRunning())
+                return a;
+        }
+        return null;
     }
 }

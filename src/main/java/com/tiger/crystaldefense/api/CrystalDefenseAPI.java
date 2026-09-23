@@ -11,11 +11,8 @@ public interface CrystalDefenseAPI {
 
     void stopArena(String id);
 
-    int getPlayerPoints(Player player);
-
-    void addPlayerPoints(Player player, int amount);
-
     int getCurrentWave(String id);
 
     double getCrystalHealth(String id);
+    
 }

@@ -1,56 +1,82 @@
 package com.tiger.crystaldefense.model;
 
+import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.crystal.Crystal;
+import com.tiger.crystaldefense.crystal.CrystalMarker;
+import com.tiger.crystaldefense.hud.HUDTask;
+
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
+@SuppressWarnings("unused")
 public class Arena {
     private final String id;
     private Crystal crystal;
-    private Location crystalLoc;
-    private Entity crystalTarget;
-    private double crystalMaxHealth;
-    private double crystalHealth;
-    private Location spawn;
-    private final Set<Player> players = new HashSet<>();
+    private Location crystalLoc, spawn;;
+    private double crystalMaxHealth, crystalHealth;
 
-    private boolean running;
-    private boolean paused;
+    public BossBar bar;
     private int currentWave;
-
+    private HUDTask hudTask;
+    private boolean running, paused;
     private GameMode mode = GameMode.SOLO;
+    private final CrystalMarker marker;
+    private final CrystalDefense plugin;
+    private final Set<UUID> players = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> spawnedEntities = ConcurrentHashMap.newKeySet();
 
-    public Arena(String id, Crystal crystal, double crystalMaxHealth) {
+    public Arena(CrystalDefense plugin, String id, Crystal crystal, double crystalMaxHealth) {
         this.id = id;
+        this.plugin = plugin;
         this.crystal = crystal;
-        this.crystalMaxHealth = crystalMaxHealth;
         this.crystalHealth = crystalMaxHealth;
-    }
+        this.crystalMaxHealth = crystalMaxHealth;
 
-    public void damageCrystal(double amount) {
-        if (crystal != null) {
-            crystal.damage(amount);
-            this.crystalHealth = crystal.getHealth();
-        } else {
-            setCrystalHealth(getCrystalHealth() - amount);
-        }
-        if (getCrystalHealth() <= 0) {
-            stop();
-        }
+        this.marker = new CrystalMarker(plugin, this);
+
+        // inicializa BossBar ANTES de passar pro HUDTask
+        this.bar = Bukkit.createBossBar("Crystal Defense", BarColor.BLUE, BarStyle.SEGMENTED_10);
+        this.bar.setVisible(false);
+
     }
 
     public void tick() {
-
+        if (hasCrystal()) {
+            marker.updateDisplay();
+        }
     }
 
     public void start(int wave) {
         this.running = true;
         this.currentWave = wave;
         this.paused = false;
+
+        // cria alvo do cristal se não existir
+        getOrCreateCrystalTarget();
+
+        if (hudTask == null || hudTask.isCancelled()) {
+            this.hudTask = new HUDTask(plugin, this, bar);
+            hudTask.runTaskTimer(plugin, 0L, 20L);
+        }
+        getSpawnVisualCrystal();
     }
 
     public void stop() {
@@ -58,29 +84,11 @@ public class Arena {
         this.paused = false;
         this.currentWave = 0;
         players.clear();
+        clearSpawnedEntities();
         removeVisuals();
     }
 
-    public Entity getOrCreateCrystalTarget() {
-        if (crystalLoc == null)
-            return null;
-
-        if (crystalTarget == null || !crystalTarget.isValid()) {
-            crystalTarget = crystalLoc.getWorld().spawn(crystalLoc, org.bukkit.entity.ArmorStand.class, stand -> {
-                stand.setInvisible(true);
-                stand.setInvulnerable(false);
-                stand.setMarker(true);
-                stand.setCustomNameVisible(true);
-                stand.setGravity(false);
-            });
-        }
-        return crystalTarget;
-    }
-
-    public Entity getCrystalTarget() {
-        return crystalTarget;
-    }
-
+    // MARK: WAVE CONFIGS
     public boolean isRunning() {
         return running;
     }
@@ -117,12 +125,33 @@ public class Arena {
         this.spawn = spawn;
     }
 
+    // MARK: PLAYERS LOGIC
     public String getId() {
         return id;
     }
 
+    public void addPlayer(Player player) {
+        players.add(player.getUniqueId());
+    }
+
+    public void removePlayer(Player player) {
+        players.remove(player.getUniqueId());
+    }
+
+    public Set<Player> getPlayers() {
+        return players.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+    }
+
+    // MARK: CRYSTAL CONFIGS
     public Crystal getCrystal() {
         return crystal;
+    }
+
+    public double getCrystalHealth() {
+        return crystal != null ? crystal.getHealth() : crystalHealth;
     }
 
     public boolean hasCrystal() {
@@ -137,24 +166,8 @@ public class Arena {
         this.crystalMaxHealth = crystalMaxHealth;
     }
 
-    public double getCrystalHealth() {
-        return crystalHealth;
-    }
-
     public void setCrystalHealth(double crystalHealth) {
         this.crystalHealth = Math.min(crystalHealth, crystalMaxHealth);
-    }
-
-    public void addPlayer(Player player) {
-        players.add(player);
-    }
-
-    public void removePlayer(Player player) {
-        players.remove(player);
-    }
-
-    public Set<Player> getPlayers() {
-        return players;
     }
 
     public Location getCrystalLoc() {
@@ -169,15 +182,87 @@ public class Arena {
         this.crystalLoc = loc;
     }
 
-    public void removeVisuals() {
-        if (crystalTarget != null) {
-            crystalTarget.remove();
-            crystalTarget = null;
-        }
-        if (crystal != null && crystal.getEntity() != null && !crystal.getEntity().isDead()) {
-            crystal.getEntity().remove();
-            crystal = null;
-        }
+    public void updateCrystalName() {
+        marker.updateDisplay();
+
     }
 
+    public String getCrystalDisplayName() {
+        int hp = (int) (crystal != null ? crystal.getHealth() : crystalHealth);
+        int max = (int) (crystal != null ? crystal.getMaxHealth() : crystalMaxHealth);
+        double percent = (hp * 100.0) / max;
+
+        String color = percent > 50 ? ChatColor.GREEN.toString()
+                : (percent > 20 ? ChatColor.YELLOW.toString() : ChatColor.RED.toString());
+        return ChatColor.AQUA + "Cristal " + ChatColor.GRAY + "["
+                + color + hp + ChatColor.WHITE + "/" + ChatColor.RED + max + "❤"
+                + ChatColor.GRAY + "]";
+    }
+
+    // MARK: Target (Villager invisível)
+    public Villager getCrystalTarget() {
+        return marker.getCrystalTarget();
+    }
+
+    public void setCrystalTarget(Villager target) {
+        marker.setCrystalTarget(target);
+    }
+
+    public Villager getOrCreateCrystalTarget() {
+        return marker.getOrCreate();
+    }
+
+    public boolean isCrystalTarget(Entity entity) {
+        return getCrystalTarget() != null && getCrystalTarget().getUniqueId().equals(entity.getUniqueId());
+
+    }
+
+    public ArmorStand getSpawnVisualCrystal() {
+        return marker.spawnVisualCrystal();
+
+    }
+
+    public CrystalMarker getMarker() {
+        return marker;
+    }
+
+    // MARK: Entity track
+    public void addSpawnedEntity(UUID id) {
+        if (id != null)
+            spawnedEntities.add(id);
+    }
+
+    public void removeSpawnedEntity(UUID id) {
+        if (id != null)
+            spawnedEntities.remove(id);
+    }
+
+    public boolean isSpawnedEntity(UUID id) {
+        return id != null && spawnedEntities.contains(id);
+    }
+
+    public void clearSpawnedEntities() {
+        spawnedEntities.clear();
+    }
+
+    public Set<UUID> getSpawnedEntities() {
+        return spawnedEntities;
+    }
+
+    public void cleanupSpawnedEntities() {
+        spawnedEntities.removeIf(uuid -> {
+            var entity = Bukkit.getEntity(uuid);
+            return entity == null || entity.isDead();
+        });
+    }
+
+    public void removeVisuals() {
+        marker.remove();
+
+        if (hudTask != null) {
+            hudTask.getBar().removeAll();
+            hudTask.cancel();
+            hudTask = null;
+        }
+    }
 }

@@ -38,21 +38,4 @@ Thumbs.db
 # ============================
 # Classes
 # ============================
-target/classes/com/tiger/crystaldefense/CrystalDefense.class
-target/classes/com/tiger/crystaldefense/crystal/Crystal.class
-target/classes/com/tiger/crystaldefense/arena/ArenaManager.class
-target/classes/com/tiger/crystaldefense/commands/CrystalCommand.class
-target/classes/com/tiger/crystaldefense/crystal/CrystalManager.class
-target/classes/com/tiger/crystaldefense/game/GameController.class
-target/classes/com/tiger/crystaldefense/game/GameManager.class
-target/classes/com/tiger/crystaldefense/game/UpgradeManager.class
-target/classes/com/tiger/crystaldefense/gui/ModeSelectionGUI.class
-target/classes/com/tiger/crystaldefense/listeners/CrystalBreakListener.class
-target/classes/com/tiger/crystaldefense/gui/ModeSelectionGUI.class
-target/classes/com/tiger/crystaldefense/listeners/MobTargetListener.class
-target/classes/com/tiger/crystaldefense/listeners/ModeGuiListener.class
-target/classes/com/tiger/crystaldefense/listeners/PvPListener.class
-target/classes/com/tiger/crystaldefense/model/Arena.class
-target/classes/com/tiger/crystaldefense/placeholders/CrystalExpansion.class
-target/classes/com/tiger/crystaldefense/utils/MessageUtil.class
-target/classes/com/tiger/crystaldefense/wave/WaveManager.class
+.vscode/

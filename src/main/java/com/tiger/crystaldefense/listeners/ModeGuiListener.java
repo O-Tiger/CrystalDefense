@@ -10,7 +10,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-@SuppressWarnings("deprecation")
 public class ModeGuiListener implements Listener {
 
     private final CrystalDefense plugin;
@@ -27,7 +26,7 @@ public class ModeGuiListener implements Listener {
 
         var arena = plugin.getAnyRunningArena(); // ou resolva por metadado/seleção corrente
         if (arena == null) {
-            plugin.getMessages().send(p, "no-running-arena");
+            plugin.getMessages().send(p, "no-running-arena", arena);
             return;
         }
 
@@ -37,9 +36,7 @@ public class ModeGuiListener implements Listener {
 
         GameMode mode = ModeSelectionGUI.mapByTitle(title);
         arena.setMode(mode);
-        plugin.getMessages().send(p, "mode-set",
-        "%arena%", arena.getId(),
-        "%mode%", mode.name());
+        plugin.getMessages().send(p, "mode-set", arena);
         p.closeInventory();
     }
 }

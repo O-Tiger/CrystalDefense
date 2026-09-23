@@ -1,38 +1,57 @@
 package com.tiger.crystaldefense;
 
-import com.tiger.crystaldefense.placeholders.CrystalExpansion;
-import com.tiger.crystaldefense.commands.CrystalCommand;
+import java.io.File;
+import java.io.IOException;
+import java.util.UUID;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
+
 import com.tiger.crystaldefense.api.CrystalDefenseAPI;
-import com.tiger.crystaldefense.game.GameController;
-import com.tiger.crystaldefense.game.UpgradeManager;
-import com.tiger.crystaldefense.points.PointService;
 import com.tiger.crystaldefense.arena.ArenaManager;
+import com.tiger.crystaldefense.commands.CrystalCommand;
+import com.tiger.crystaldefense.game.GameController;
+/* import com.tiger.crystaldefense.game.UpgradeManager; */
+import com.tiger.crystaldefense.gui.ArenaSelectGUI;
+import com.tiger.crystaldefense.gui.GUIManager;
+import com.tiger.crystaldefense.hud.HUDTask;
+import com.tiger.crystaldefense.listeners.CrystalBreakListener;
+import com.tiger.crystaldefense.listeners.MobTargetListener;
+import com.tiger.crystaldefense.listeners.ModeGuiListener;
+import com.tiger.crystaldefense.listeners.PlayerJoinListener;
+import com.tiger.crystaldefense.listeners.PlayerKillListener;
+import com.tiger.crystaldefense.listeners.PvPListener;
+import com.tiger.crystaldefense.model.Arena;
+import com.tiger.crystaldefense.placeholders.CrystalExpansion;
+import com.tiger.crystaldefense.points.PointService;
 import com.tiger.crystaldefense.utils.ConfigUtil;
 import com.tiger.crystaldefense.utils.MessageUtil;
 import com.tiger.crystaldefense.wave.WaveManager;
-import com.tiger.crystaldefense.model.Arena;
-import com.tiger.crystaldefense.listeners.*;
-
+import com.tiger.crystaldefense.wave.WaveTask;
 import net.milkbowl.vault.economy.Economy;
-
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.ServicePriority;
-import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.event.Listener;
-import org.bukkit.entity.Player;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
-
-import java.io.IOException;
-import java.util.UUID;
-import java.io.File;
 
 @SuppressWarnings("unused")
 public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     private FileConfiguration messagesCfg;
-    private FileConfiguration wavesCfg;
-    private UpgradeManager upgrades;
+    private YamlConfiguration wavesCfg;
+/*     private UpgradeManager upgrades; */
     private ConfigUtil configUtil;
     private MessageUtil messages;
     private ArenaManager arenas;
@@ -41,9 +60,12 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     private WaveManager waves;
     private TickTask tickTask;
     private Economy economy;
+    private GUIManager guiManager;
+    private ArenaSelectGUI arenaSelectGUI;
+    private WaveTask waveTask;
 
+    // MARK: onEnable()
     @Override
-
     public void onEnable() {
         saveDefaultConfig();
         saveResource("messages.yml", false);
@@ -54,18 +76,20 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
         File wavesFile = new File(getDataFolder(), "waves.yml");
         this.wavesCfg = YamlConfiguration.loadConfiguration(wavesFile);
         this.waves = new WaveManager(this, wavesCfg);
-
+        this.guiManager = new GUIManager(this);
         this.messagesCfg = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "messages.yml"));
-        this.messages = new MessageUtil(messagesCfg);
+        this.messages = new MessageUtil(this, messagesCfg);
 
         double baseHealth = configUtil.getCrystalBaseHealth();
         boolean allowPlayerDamage = configUtil.allowCrystalDamageByPlayer();
         int perKill = configUtil.getPointsPerKill();
 
-        this.arenas = new ArenaManager(baseHealth);
+        this.arenas = new ArenaManager(this, baseHealth);
         this.game = new GameController(this);
-        this.points = new PointService();
-        this.upgrades = new UpgradeManager(this, points);
+        this.points = new PointService(this);
+    /*     this.upgrades = new UpgradeManager(this, points); */
+        this.guiManager = new GUIManager(this);
+        this.arenaSelectGUI = new ArenaSelectGUI(this);
 
         var command = getCommand("crystal");
         var exec = new CrystalCommand(this);
@@ -82,6 +106,9 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
 
         this.tickTask = new TickTask(this, configUtil.getTickInterval());
         this.tickTask.start();
+
+        Bukkit.getPluginManager().registerEvents(guiManager, this);
+        Bukkit.getPluginManager().registerEvents(arenaSelectGUI, this);
 
         // Vault (opcional)
         if (Bukkit.getPluginManager().isPluginEnabled("Vault")) {
@@ -102,35 +129,13 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
         getLogger().info("CrystalDefense habilitado.");
     }
 
+    // MARK: onDisable
     @Override
     public void onDisable() {
+        points.save();
         if (tickTask != null)
             tickTask.stop();
         getLogger().info("CrystalDefense desabilitado.");
-    }
-
-    public ArenaManager getArenas() {
-        return arenas;
-    }
-
-    public WaveManager getWaves() {
-        return waves;
-    }
-
-    public GameController getGame() {
-        return game;
-    }
-
-    public UpgradeManager getUpgrades() {
-        return upgrades;
-    }
-
-    public PointService getPoints() {
-        return points;
-    }
-
-    public Economy getEconomy() {
-        return economy;
     }
 
     public void reloadWaves() {
@@ -161,11 +166,20 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
 
     public Arena findArenaByCrystalEntity(UUID uuid) {
         for (Arena a : arenas.all()) {
-            if (a.getCrystalTarget() != null && a.getCrystalTarget().getUniqueId().equals(uuid))
-                return a;
-            if (a.getCrystal() != null && a.getCrystal().getEntity() != null
-                    && a.getCrystal().getEntity().getUniqueId().equals(uuid))
-                return a;
+            // verifica o Villager alvo (crystalTarget)
+            if (a.getCrystalTarget() != null) {
+                Entity target = a.getCrystalTarget();
+                if (target.isValid() && target.getUniqueId().equals(uuid)) {
+                    return a;
+                }
+            }
+            // verifica se há Crystal com Villager (caso ainda use a classe Crystal)
+            if (a.getCrystal() != null && a.getCrystal().getDisplayStand() != null) {
+                Entity crystalEntity = a.getCrystal().getDisplayStand();
+                if (crystalEntity instanceof Villager && crystalEntity.getUniqueId().equals(uuid)) {
+                    return a;
+                }
+            }
         }
         return null;
     }
@@ -208,16 +222,6 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     }
 
     @Override
-    public int getPlayerPoints(Player player) {
-        return points.get(player);
-    }
-
-    @Override
-    public void addPlayerPoints(Player player, int amount) {
-        points.add(player, amount);
-    }
-
-    @Override
     public int getCurrentWave(String id) {
         var a = arenas.getArena(id);
         return a == null ? 0 : a.getCurrentWave();
@@ -236,4 +240,41 @@ public class CrystalDefense extends JavaPlugin implements CrystalDefenseAPI {
     public ConfigUtil getCfg() {
         return configUtil;
     }
+
+    public ArenaManager getArenas() {
+        return arenas;
+    }
+
+    public WaveManager getWaves() {
+        return waves;
+    }
+
+    public GameController getGame() {
+        return game;
+    }
+
+/*     public UpgradeManager getUpgrades() {
+        return upgrades;
+    } */
+
+    public PointService getPoints() {
+        return points;
+    }
+
+    public Economy getEconomy() {
+        return economy;
+    }
+
+    public GUIManager getGuiManager() {
+        return guiManager;
+    }
+
+    public ArenaSelectGUI getArenaSelectGUI() {
+        return arenaSelectGUI;
+    }
+
+    public WaveTask getWaveTask() {
+        return waveTask;
+    }
+
 }

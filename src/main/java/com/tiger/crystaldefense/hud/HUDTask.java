@@ -2,42 +2,72 @@ package com.tiger.crystaldefense.hud;
 
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
-import org.bukkit.Bukkit;
 import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.ArrayList;
+import java.util.List;
+
+@SuppressWarnings("unused")
 public class HUDTask extends BukkitRunnable {
     private final CrystalDefense plugin;
     private final Arena arena;
-    private final BossBar bar;
+    public final BossBar bar;
 
     public HUDTask(CrystalDefense plugin, Arena arena, BossBar bar) {
         this.plugin = plugin;
         this.arena = arena;
         this.bar = bar;
+        this.bar.setVisible(false);
+
     }
 
     @Override
     public void run() {
-        if (!arena.isRunning()) {
+        if (arena == null || !arena.isRunning()) {
+            bar.setVisible(false);
             bar.removeAll();
-            cancel();
+            for (Player p : new ArrayList<>(bar.getPlayers())) {
+                bar.removePlayer(p);
+            }
             return;
         }
+        bar.setVisible(true);
+        bar.setTitle(arena.getCrystalDisplayName());
 
-        String format = plugin.getCfg().getHudFormat()
-                .replace("%wave%", String.valueOf(arena.getCurrentWave()))
-                .replace("%health%", String.valueOf((int) arena.getCrystalHealth()))
-                .replace("%points%", String.valueOf(plugin.getPoints()));
+        double current = arena.getCrystalHealth();
+        double max = Math.max(1.0, arena.getCrystalMaxHealth());
+        double progress = Math.max(0.0, Math.min(1.0, current / max));
+        
+        
+        bar.setProgress(progress);
+        bar.setProgress(Math.max(0.0, Math.min(1.0, progress)));
 
-        bar.setTitle(format);
-
-        // Garantir que todos os players da arena tenham a bossbar
         for (Player p : arena.getPlayers()) {
             if (!bar.getPlayers().contains(p)) {
                 bar.addPlayer(p);
             }
         }
+        List<Player> remove = new ArrayList<>();
+        for (Player p : bar.getPlayers()) {
+            if (!arena.getPlayers().contains(p))
+                remove.add(p);
+        }
+
+        for (Player p : remove)
+            bar.removePlayer(p);
+    }
+
+    public void addPlayer(Player p) {
+        bar.addPlayer(p);
+    }
+
+    public void removeAll() {
+        bar.removeAll();
+    }
+
+    public BossBar getBar() {
+        return bar;
     }
 }

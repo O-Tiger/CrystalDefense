@@ -1,4 +1,4 @@
-package com.tiger.crystaldefense.game;
+/* package com.tiger.crystaldefense.game;
 
 import com.tiger.crystaldefense.model.Arena;
 import com.tiger.crystaldefense.points.PointService;
@@ -60,3 +60,4 @@ public class UpgradeManager {
         return true;
     }
 }
+ */

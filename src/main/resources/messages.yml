@@ -11,7 +11,7 @@ messages:
   no-permission: "&cVocê não tem permissão."
   only-ingame: "&cSomente jogadores podem usar este comando."
   reloaded: "&aConfigurações e waves recarregadas."
-  your-points: "&eVocê possui &a%points% pontos."
+  your-points: "&eVocê possui &a%points%&e pontos."
   saved: "&aConfigurações e waves salvas."
 
   # ===== USAGE =====
@@ -37,10 +37,13 @@ messages:
   # ===== ARENA =====
 
   arena-created: "&aArena &e%arena% &acriada com sucesso."
+  arena-creation: "&eDigite o nome da nova arena no chat ou '&ccancel&e' para cancelar."
   arena-removed: "&cArena removida com sucesso."
+  arena-cancel: "&4Criação da arena cancelada."
+  wait-return: "&eAgurdando retorno do nome da arena. Digite '&4cancel&e' ou '&4cancelar&e' para encerrar."
   arena-not-found: "&cArena não encontrada."
-  spawn-set: "&aSpawn definido para a arena."
-  crystal-set: "&bCristal definido em &7X:%x% Y:%y% Z:%z%"
+  spawn-set: "&aSpawn de mobs definido em &7Mundo: %mobs_world% | X: %mobs_x% Y: %mobs_y% Z: %mobs_z% para a arena %arena%."
+  crystal-set: "&bCristal definido em &7Mundo: %crystal_world% | X: %crystal_x% Y: %crystal_y% Z: %crystal_z%"
   mode-set: "&aModo da arena alterado para &e%mode%."
   mode-invalid: "&cModo inválido."
   no-running-arena: "&cNenhuma arena em execução."
@@ -50,8 +53,9 @@ messages:
   no-running-arena: "&cNenhuma arena selecionada ou em execução."
   mode-set: "&aModo da arena &f%arena% &aalterado para &b%mode%"
   cannot-break-crystal: "&cVocê não pode quebrar o cristal!"
-  welcome: "&aBem-vindo ao &bCrystalDefense!"
-  
+  welcome: "&6%player_name%, &abem-vindo ao &bCrystalDefense!"
+  points-gained: "&6Você ganhou &b%points_gained% &6pontos (Total: &b%points_total%&6)."
+
   # ===== WAVES =====
 
   wave-start: "&eWave %wave% iniciada!"
@@ -64,14 +68,14 @@ messages:
   wave-reward-money: "&aRecompensa em dinheiro da wave %wave% = &a$%money%."
   bosswave-set: "&cConfiguração de boss-wave: a cada %every% waves, boss = %boss% com multiplicador %mult%."
   no-spawn-set: "&cA arena %arena% não possui um spawn definido. Use /crystal setspawn <arena>."
-  
+  wave-points: "&6Você ganhou &b%points%&6 por concluir a wave &b%wave%&6. Agora você possui %total% pontos. Parabéns!"
   # ===== AJUDA =====
 
   help: |
     &bCrystalDefense comandos:
-    &f/crystal create <arena>  &8|&7 remove | setspawn | setcrystal | mode | gui
-    &f/crystal start <arena> <wave>  &8|&7 stop | freeze | resume | complete
-    &f/crystal wave create <idx>  &8|&7 setmob | removemob | reward | rewardexp | rewardmoney
+    &f/crystal create <arena>  &8|&7 remove | setspawn | setcrystal | mode | info
+    &f/crystal start <arena> <wave>  &8 | &7 stop | freeze | resume | complete
+    &f/crystal wave create <index>  &8|&7 setmob | removemob | reward | rewardexp | rewardmoney
     &f/crystal reload  &8|&7 crystal points
   help-wave: |
     &bWave edição:

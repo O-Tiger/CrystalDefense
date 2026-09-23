@@ -1,13 +1,15 @@
 package com.tiger.crystaldefense.listeners;
 
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
-
 import com.tiger.crystaldefense.CrystalDefense;
 import com.tiger.crystaldefense.model.Arena;
+
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 
 public class CrystalBreakListener implements Listener {
     private final CrystalDefense plugin;
@@ -16,41 +18,51 @@ public class CrystalBreakListener implements Listener {
         this.plugin = plugin;
     }
 
+    /**
+     * Bloqueia dano direto ao Villager (alvo lógico) por jogador ou efeitos
+     * externos.
+     * O dano real é tratado via Crystal.damage() por mobs.
+     */
     @EventHandler
-    public void onCrystalBreak(BlockBreakEvent event) {
-        // Procura a arena pelo mundo do bloco
-        Arena arena = plugin.findArenaByWorld(event.getBlock().getWorld());
+    public void onVillagerDamage(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Villager villager))
+            return;
+
+        Arena arena = plugin.findArenaByCrystalEntity(villager.getUniqueId());
         if (arena == null)
             return;
 
-        // Agora pega a localização do crystal
-        if (event.getBlock().getLocation().equals(arena.getCrystalLoc())) {
-            event.setCancelled(true);
-            plugin.getMessages().send(event.getPlayer(), "cannot-break-crystal");
+        if (e.getDamager() instanceof Player player) {
+            if (!plugin.getCfg().allowVillagerDamageByPlayer()) {
+                e.setCancelled(true);
+                plugin.getMessages().send(player, "cannot-break-crystal", arena);
+            }
         }
     }
 
+    /**
+     * Captura dano genérico em Villager (fogo, queda, magia, etc.)
+     */
     @EventHandler
-    public void onCrystalDamage(EntityDamageByEntityEvent e) {
-        Arena arena = plugin.findArenaByCrystalEntity(e.getEntity().getUniqueId());
+    public void onVillagerGenericDamage(EntityDamageEvent e) {
+        if (!(e.getEntity() instanceof Villager villager))
+            return;
+
+        Arena arena = plugin.findArenaByCrystalEntity(villager.getUniqueId());
         if (arena == null)
             return;
 
-        if (!plugin.getCfg().allowCrystalDamageByPlayer()) {
-            e.setCancelled(true);
+        // Redireciona o dano ao sistema do cristal
+        double damage = e.getDamage();
+        if (arena.hasCrystal()) {
+            arena.getCrystal().damage(damage);
+
+            // Se cristal "morreu", cancela para o villager não sumir
+            if (arena.getCrystal().isDead()) {
+                e.setCancelled(true);
+                villager.setHealth(villager.getAttribute(Attribute.GENERIC_MAX_HEALTH).getBaseValue());
+                arena.stop();
+            }
         }
     }
-
-    @EventHandler
-    public void onCrystalDamage(EntityDamageEvent e) {
-        Arena arena = plugin.findArenaByCrystalEntity(e.getEntity().getUniqueId());
-        if (arena == null)
-            return;
-
-        // Cancela todo dano externo
-        if (!plugin.getCfg().allowCrystalDamageByPlayer()) {
-            e.setCancelled(true);
-        }
-    }
-
 }
